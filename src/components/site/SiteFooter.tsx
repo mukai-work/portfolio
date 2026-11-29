@@ -8,6 +8,7 @@ const links = [
   { href: "/engineer", label: "エージェント・開発会社の方へ" },
   { href: "/products", label: "製品（ハカル・ヘルピア）" },
   { href: "/works", label: "自分で作ったもの・Webデモ" },
+  { href: "/privacy", label: "プライバシーポリシー" },
 ];
 
 export function SiteFooter() {
