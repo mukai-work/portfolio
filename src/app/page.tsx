@@ -346,11 +346,16 @@ export default function Home() {
         <Block
           id="products"
           title="自分で作っている製品"
-          lead="受託とは別に、AIを数字で確かめるための道具を作って公開しています。どちらもデモはログインなしで見られ、コードはGitHubで読めます。"
+          lead="受託とは別に、自分で設計・実装した道具を公開しています。どれもログインなしで使えます（ハカルとヘルピアはコードもGitHubで読めます）。"
         >
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {products.map((p) => (
-              <a key={p.slug} href={p.demoUrl} className="group block rounded-[6px] border border-line bg-paper hover:border-green">
+              <a
+                key={p.slug}
+                href={p.demoUrl}
+                {...(p.external ? { target: "_blank", rel: "noopener" } : {})}
+                className="group block rounded-[6px] border border-line bg-paper hover:border-green"
+              >
                 <div className="overflow-hidden rounded-t-[6px] border-b border-line">
                   <Image src={p.shots[0].src} alt={p.shots[0].alt} width={2080} height={1300} unoptimized className="h-auto w-full" />
                 </div>

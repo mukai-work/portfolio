@@ -10,7 +10,7 @@ import { products } from "@/data/products";
 export const metadata: Metadata = {
   title: "製品",
   description:
-    "AI機能の精度検証（ハカル）やAI駆動開発の点検（ヘルピア）など、自分で設計・実装して公開している製品。動くデモとコード、実際に測った数字を載せています。",
+    "AI機能の精度検証（ハカル）、AI駆動開発の点検（ヘルピア）、SDSの成分を厚生労働省の一覧と照合するSDSしらべなど、自分で設計・実装して公開している製品。動くデモと、実際に測った数字を載せています。",
 };
 
 export default function ProductsPage() {
@@ -19,7 +19,7 @@ export default function ProductsPage() {
       <SiteHeader />
       <main>
         <PageIntro label="ムカイクリエイトスタジオ" title="自分で作っている製品">
-          受託の仕事とは別に、設計から実装・計測まで自分で行い、公開している製品です。どちらも「AIを数字で確かめる」ための道具で、デモはログインなしで見られ、コードはGitHubで読めます。数字は実際に動かして測った値だけを載せています。
+          受託の仕事とは別に、設計から実装・計測まで自分で行い、公開している製品です。どれもログインなしで使えます。ハカルとヘルピアはコードもGitHubで読めます。数字は実際に動かして測った値だけを載せています。
         </PageIntro>
 
         {/* 製品の目次 */}
@@ -55,6 +55,7 @@ export default function ProductsPage() {
                   <figure key={s.src}>
                     <a
                       href={p.demoUrl}
+                      {...(p.external ? { target: "_blank", rel: "noopener" } : {})}
                       className="block overflow-hidden rounded-[6px] border border-line bg-paper shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(31_36_33/0.18)] transition hover:border-green"
                     >
                       {/* 画面の文字を読めるよう、縮めずに元の解像度（横2080px）のまま配る */}
@@ -76,16 +77,19 @@ export default function ProductsPage() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <a
                   href={p.demoUrl}
+                  {...(p.external ? { target: "_blank", rel: "noopener" } : {})}
                   className="inline-flex h-11 items-center rounded-[4px] bg-green px-6 text-[0.92rem] font-semibold text-white hover:bg-[#24493f]"
                 >
-                  デモを見る
+                  {p.demoLabel ?? "デモを見る"}
                 </a>
-                <a
-                  href={p.codeUrl}
-                  className="inline-flex h-11 items-center rounded-[4px] border border-line px-6 text-[0.92rem] text-ink hover:border-green hover:text-green"
-                >
-                  コードを見る（GitHub）
-                </a>
+                {p.codeUrl && (
+                  <a
+                    href={p.codeUrl}
+                    className="inline-flex h-11 items-center rounded-[4px] border border-line px-6 text-[0.92rem] text-ink hover:border-green hover:text-green"
+                  >
+                    コードを見る（GitHub）
+                  </a>
+                )}
               </div>
             </div>
           </section>

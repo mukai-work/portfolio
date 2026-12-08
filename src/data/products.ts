@@ -10,7 +10,12 @@ export type Product = {
   points: string[];
   stack: string;
   demoUrl: string;
-  codeUrl: string;
+  /** 公開リポジトリが無い製品は省く（ボタンを出さない） */
+  codeUrl?: string;
+  /** 別のドメインで公開している製品（新しいタブで開く） */
+  external?: boolean;
+  /** デモのボタンの文言（既定は「デモを見る」） */
+  demoLabel?: string;
   status: string;
   /** public/products/ のスクリーンショット（scripts/shoot_products.py で撮る） */
   shots: { src: string; alt: string; caption: string }[];
@@ -95,5 +100,44 @@ export const products: Product[] = [
       { title: "改善案を出す", body: "足すとよいもの（AGENTS.md・CI・テストなど）を項目ごとに示す" },
     ],
     flowCaption: "判定にAIは使わず、決まった規則で数える。誰が回しても同じ数字になる。",
+  },
+  {
+    slug: "sds-shirabe",
+    name: "SDSしらべ",
+    reading: "SDS SHIRABE",
+    tagline: "SDSの成分を、厚生労働省の一覧と照合する",
+    summary:
+      "塗料・溶剤・洗浄剤などの安全データシート（SDS）のPDFを入れると、成分のCAS番号と含有率を読み取り、リスクアセスメント対象物・皮膚等障害化学物質・濃度基準値・がん原性物質・有機則などの厚生労働省の一覧と照合します。2026年4月にラベル・SDSの対象物質が779物質増えたことを受けて、小さな工場向けに作りました。法令の判断を代わりに行うものではなく、照合を手伝う無料の道具です。",
+    points: [
+      "厚生労働省の一覧を加工した2,697物質（CAS番号単位）と照合。メーカーが公開している実際のSDS 3件で、成分を4件・22件・10件読み取れることを確かめた（2026-12-08）",
+      "判定にAIを使わず、CAS番号の完全一致と裾切値との比較だけで決める。含有率が読めないときは「対象外」とせず「確認」と出す",
+      "公開前に別のAI（Codex）に反対の立場で調べさせ、「本当は対象なのに対象外と出る」例を7件見つけて直した。直した例は自動テストに残している（テスト39件）",
+      "PDFはブラウザの中だけで読み、外部に送らない（公開しているページで、通信先が自分のサイトだけであることを確認）",
+    ],
+    stack: "TypeScript・Vue 3・pdf.js・Python（厚生労働省の一覧の取り込み）",
+    demoUrl: "https://sds-shirabe.pages.dev/",
+    external: true,
+    demoLabel: "使ってみる（無料）",
+    status: "公開中",
+    shots: [
+      {
+        src: "/products/sds-shirabe-result.png",
+        alt: "SDSしらべの画面: 架空のラッカーうすめ液のSDSから読み取った成分ごとに、リスクアセスメント対象物・皮膚等障害化学物質・有機溶剤の当てはまりを表示",
+        caption: "成分ごとの照合結果（サンプルの架空の製品）。裾切値と比べて「対象」「含有率を確認」「裾切値未満」を出す",
+      },
+      {
+        src: "/products/sds-shirabe-todos.png",
+        alt: "SDSしらべの画面: 読み取った製品から、化学物質管理者の選任やリスクアセスメントなど職場でやることを根拠の条文つきで並べる",
+        caption: "読み取った製品から、職場でやることを根拠の条文つきでまとめる",
+      },
+    ],
+    flow: [
+      { title: "SDSのPDFを入れる", body: "ブラウザの中だけで文字を取り出す。ファイルは外に送らない", chips: ["pdf.js"] },
+      { title: "成分を読み取る", body: "3項の表から、CAS番号と含有率を成分ごとに組にして読む", key: true },
+      { title: "一覧と照合する", body: "厚生労働省の一覧とCAS番号の完全一致で照合し、裾切値と比べる", key: true, chips: ["AIは使わない"] },
+      { title: "迷ったら「確認」", body: "含有率が読めない・範囲が裾切値をまたぐ・古い版のSDSは、対象外と言わずに知らせる" },
+      { title: "職場でやることにまとめる", body: "化学物質の一覧（CSV）・職場でやること・作業場に貼る掲示物", chips: ["根拠の条文つき"] },
+    ],
+    flowCaption: "最終の判断は化学物質管理者がSDSの原文と法令で行う前提。根拠にした条文と、できないことは画面に書いている。",
   },
 ];
