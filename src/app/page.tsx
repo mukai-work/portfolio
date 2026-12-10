@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Block } from "@/components/site/Block";
 import { ContactOptions } from "@/components/site/ContactOptions";
+import { AiTeamDiagram } from "@/components/site/AiTeamDiagram";
 import { cases } from "@/data/cases";
 import { samples } from "@/data/samples";
 import { products } from "@/data/products";
@@ -33,14 +34,6 @@ const steps = [
   { title: "選択肢を出す", body: "既存のExcelや既製サービスで足りる案も含めて比べ、費用の内訳を添えて提案します。", sample: "proposal" },
   { title: "決めてから作る", body: "何を作り、何を作らないかを文書で合意してから設計・開発に入ります。", sample: "requirements" },
   { title: "引き継ぐ", body: "操作手順書と構成の説明を添えて納品します。", sample: "manual" },
-];
-
-// 作り方：AIに役割を分けて任せ、最後は自分が確かめる。費用を抑えられる理由もここで説明する
-const aiRoles = [
-  { role: "作る係", body: "設計に沿って、コードや資料の下書きを作ります。" },
-  { role: "点検する係", body: "作ったものを、別のAIが別の目で読み、抜けや誤りを指摘します。お金・ログイン・データの扱いに関わる変更は、反対の立場からも点検させます。" },
-  { role: "機械のチェック", body: "テスト、表示崩れ、誤字、数字の食い違いを機械的に確かめます。" },
-  { role: "最後は私", body: "変更の中身を自分で読み、動かして確かめてから納品します。AIの「問題なし」をそのまま信じることはしません。" },
 ];
 
 const pricing = [
@@ -331,16 +324,9 @@ export default function Home() {
         <Block
           id="how"
           title="作り方"
-          lead="一人で受けていますが、作業はAIに役割を分けて任せています。社員の人件費や会社の取り分が乗らないぶん、作業時間あたり6,000円〜でお受けできます。"
+          lead="一人で受けていますが、作業はAIのチームに役割を分けて任せ、AI同士で点検し合う体制にしています。社員の人件費や会社の取り分が乗らないぶん、作業時間あたり6,000円〜でお受けできます。"
         >
-          <ul className="grid gap-3 md:grid-cols-4">
-            {aiRoles.map((r) => (
-              <li key={r.role} className="rounded-[6px] border border-line bg-paper p-4">
-                <p className="text-[1rem] font-bold text-ink">{r.role}</p>
-                <p className="mt-1.5 text-[0.85rem] leading-relaxed text-ink-2">{r.body}</p>
-              </li>
-            ))}
-          </ul>
+          <AiTeamDiagram />
           <p className="mt-4 text-[0.85rem] leading-relaxed text-ink-3">
             お預かりした資料やコードは、了承をいただかない限り外部のAIサービスに入れません。入れてはいけない場所を登録しておくと、AIに渡す前の仕組みで止まるようにしています。
           </p>
