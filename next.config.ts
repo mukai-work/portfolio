@@ -22,21 +22,35 @@ const nextConfig: NextConfig = {
       { source: "/sds-shirabe", destination: "/sds-shirabe/index.html" },
     ];
   },
-  // SDSしらべ: PDFを外に送らないことを、ブラウザの制限（CSP）でも守る。connect-src 'self' で送信先を自サイトだけに限る
+  // 安全設定（CSP）。サイト全体に掛け、製品の静的ページ（ハカル・ヘルピア・SDSしらべ）はより厳しい設定で上書きする。
+  // 同じ名前のヘッダーが複数の規則に当たると、後ろの規則が勝つ
   async headers() {
-    const csp =
+    // 開発サーバーは eval と HMR の通信を使うので、本番だけに掛ける
+    if (process.env.NODE_ENV !== "production") return [];
+    const common = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+    ];
+    // Next のページ: 画面の組み立てに埋め込みスクリプトを使うので script-src に 'unsafe-inline' が要る。
+    // 外の読み込みは無し（フォントは next/font で自サイト配信、画像は /_next/image 経由）。
+    // 問い合わせフォームの送信先（NEXT_PUBLIC_CONTACT_ENDPOINT）を設定したら、その送信先を connect-src に足すこと
+    const siteCsp =
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self'; " +
+      "img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; " +
+      "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests";
+    // 製品の静的ページ: 埋め込みスクリプトなし・送信先は自サイトだけ。SDSしらべは PDF を外に送らないことをこれで守る
+    const productCsp =
       "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; " +
       "img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; " +
       "object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'";
-    const h = [
-      { key: "Content-Security-Policy", value: csp },
-      { key: "X-Content-Type-Options", value: "nosniff" },
-      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    ];
-    return [
-      { source: "/sds-shirabe", headers: h },
-      { source: "/sds-shirabe/:path*", headers: h },
-    ];
+    const site = [{ key: "Content-Security-Policy", value: siteCsp }, ...common];
+    const product = [{ key: "Content-Security-Policy", value: productCsp }, ...common];
+    const products = ["hakaru", "helpia", "sds-shirabe"].flatMap((p) => [
+      { source: `/${p}`, headers: product },
+      { source: `/${p}/:path*`, headers: product },
+    ]);
+    return [{ source: "/:path*", headers: site }, ...products];
   },
 };
 
